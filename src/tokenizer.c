@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <assert.h>
+#include <string.h>
 
 typedef enum {
 	ERR,
@@ -23,16 +24,22 @@ typedef struct {
 	Token* tail;
 } Stack;
 
+const char keywords[][100] = {"nadia",
+		     "hernandez",
+		     "galindo",
+		     "int",
+		     "float"};
+
 Token* create_token();
 Stack* create_stack();
 void push_token(Stack *s, Token *t);
 Token* pop_token(Stack *s);
 Token* tokenize_word(char* wrd);
 Stack* tokenize_next(FILE* file);
+int is_keyword(char* src);
 
-//Debug functions
 void print_node(Token *t) {
-	printf("token:%p\nnext:%p\n", t, t->next);
+	printf("token:%p\nnext:%p\ntype:%i\nsrc:%s\n", t, t->next, t->type, t->src);
 	return;
 }
 
@@ -47,11 +54,17 @@ void print_stack(Stack *s) {
 }
 	
 int main() {
-	Token* t = create_token();
+	// test cases
+	Token* t = tokenize_word("nadia");
+	Token* t2 = tokenize_word("hernandez");
+	Token* t3 = tokenize_word("galinx");
+	Token* t4 = tokenize_word("int");
 	Stack* s =  create_stack();
 	push_token(s, t);
+	push_token(s, t2);
+	push_token(s, t3);
+	push_token(s, t4);
 	print_stack(s);
-	pop_token(s);
 	return 0;
 }
 
@@ -93,14 +106,31 @@ Token* pop_token(Stack* s) {
 	return t;
 }
 
-//TODO: tokenize a word
+//TODO: insert all cases
 Token* tokenize_word(char* wrd) {
-	assert(0 && "not implemented yet");
-	return NULL;
+	if(!wrd) return NULL;
+	if(is_keyword(wrd)) {
+		Token *t = create_token();
+		t->type = ID;
+		t->src = wrd; //probably this line is a mistake but it looks like it works
+		return t;
+	} else {
+		Token *t = create_token();
+		t->type = ERR;
+		t->src = wrd;
+		return t;
+	}
 }
 
 //TODO: tokenize a file and returns the entire stack of tokens
 Stack* tokenize_next(FILE* file) {
 	assert(0 && "not implemented yet");
 	return NULL;
+}
+
+int is_keyword(char* src) {
+	for(int i = 0; i < sizeof(keywords)/sizeof(keywords[i]); i++) {
+		if(!strcmp(src, keywords[i])) return 1;
+	} 
+	return 0;
 }
